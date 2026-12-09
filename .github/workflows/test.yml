@@ -37,7 +37,7 @@ jobs:
           cache: maven
 
       - name: Run tests
-        run: ./mvnw --batch-mode clean test
+        run: chmod +x mvnw && ./mvnw --batch-mode clean test
         env:
           DB_URL: jdbc:mysql://127.0.0.1:3306/banking_system
           DB_USERNAME: root
