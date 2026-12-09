@@ -1,17 +1,17 @@
 package com.Banking.BankingSystem.service;
 
 import com.Banking.BankingSystem.dto.AccountResponse;
+import com.Banking.BankingSystem.dto.CreateAccountRequest;
 import com.Banking.BankingSystem.entity.Account;
 import com.Banking.BankingSystem.entity.AccountStatus;
 import com.Banking.BankingSystem.entity.User;
-import com.Banking.BankingSystem.dto.CreateAccountRequest;
 import com.Banking.BankingSystem.repository.AccountRepository;
 import com.Banking.BankingSystem.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -20,24 +20,23 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
 
-    public AccountService(AccountRepository accountRepository,
-                          UserRepository userRepository) {
+    public AccountService(AccountRepository accountRepository, UserRepository userRepository) {
         this.accountRepository = accountRepository;
         this.userRepository = userRepository;
     }
 
-    public AccountResponse createAccount(CreateAccountRequest request,
-                                         String email) {
-
-        // 1. Find logged-in user
+    public AccountResponse createAccount(CreateAccountRequest request, String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // 2. Generate unique account number
-        String accountNumber = generateAccountNumber();
+        String accountNumber;
+        do {
+            accountNumber = "ACC" + UUID.randomUUID().toString()
+                    .replace("-", "")
+                    .substring(0, 10)
+                    .toUpperCase();
+        } while (accountRepository.existsByAccountNumber(accountNumber));
 
-        // 3. Create account
         Account account = Account.builder()
                 .accountNumber(accountNumber)
                 .accountType(request.getAccountType())
@@ -47,26 +46,27 @@ public class AccountService {
                 .user(user)
                 .build();
 
-        // 4. Save account
-        Account savedAccount = accountRepository.save(account);
-
-        return new AccountResponse(
-                savedAccount.getId(),
-                savedAccount.getAccountNumber(),
-                savedAccount.getAccountType(),
-                savedAccount.getBalance(),
-                savedAccount.getStatus(),
-                savedAccount.getCreatedAt()
-        );
+        return toResponse(accountRepository.save(account));
     }
 
-    private String generateAccountNumber() {
+    public List<AccountResponse> getAccounts(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return "ACC" +
-                UUID.randomUUID()
-                        .toString()
-                        .replace("-", "")
-                        .substring(0, 10)
-                        .toUpperCase();
+        return accountRepository.findByUserId(user.getId())
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private AccountResponse toResponse(Account account) {
+        return new AccountResponse(
+                account.getId(),
+                account.getAccountNumber(),
+                account.getAccountType(),
+                account.getBalance(),
+                account.getStatus(),
+                account.getCreatedAt()
+        );
     }
 }
