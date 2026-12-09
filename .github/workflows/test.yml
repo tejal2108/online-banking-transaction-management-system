@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, implement-banking-readme-features]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: banking_system
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Run tests
+        run: ./mvnw --batch-mode clean test
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/banking_system
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          JWT_SECRET: ci-only-secret-key-that-is-at-least-32-characters
+          JWT_EXPIRATION: 3600000
