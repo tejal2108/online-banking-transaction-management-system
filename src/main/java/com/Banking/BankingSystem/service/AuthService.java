@@ -6,6 +6,7 @@ import com.Banking.BankingSystem.entity.Role;
 import com.Banking.BankingSystem.entity.User;
 import com.Banking.BankingSystem.dto.RegisterRequest;
 import com.Banking.BankingSystem.dto.RegisterResponse;
+import com.Banking.BankingSystem.exception.ConflictException;
 import com.Banking.BankingSystem.repository.UserRepository;
 import com.Banking.BankingSystem.security.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,7 +36,7 @@ public class AuthService {
 
         // 1. Check whether email already exists
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already registered");
+            throw new ConflictException("Email already registered");
         }
 
         // 2. Create User
@@ -75,4 +76,4 @@ public class AuthService {
                 "Login successful"
         );
     }
-}
+}
