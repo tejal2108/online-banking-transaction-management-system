@@ -5,6 +5,7 @@ import com.Banking.BankingSystem.dto.CreateAccountRequest;
 import com.Banking.BankingSystem.entity.Account;
 import com.Banking.BankingSystem.entity.AccountStatus;
 import com.Banking.BankingSystem.entity.User;
+import com.Banking.BankingSystem.exception.NotFoundException;
 import com.Banking.BankingSystem.repository.AccountRepository;
 import com.Banking.BankingSystem.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class AccountService {
 
     public AccountResponse createAccount(CreateAccountRequest request, String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         String accountNumber;
         do {
@@ -51,7 +52,7 @@ public class AccountService {
 
     public List<AccountResponse> getAccounts(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
         return accountRepository.findByUserId(user.getId())
                 .stream()

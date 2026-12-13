@@ -86,7 +86,8 @@ public class TransactionService {
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);
 
-        Transaction transaction = saveTransaction(request.getAmount(), fromAccount, TransactionType.TRANSFER);
+        Transaction transaction = saveTransaction(request.getAmount(), fromAccount, TransactionType.TRANSFER_OUT);
+        saveTransaction(request.getAmount(), toAccount, TransactionType.TRANSFER_IN);
         return toResponse(transaction);
     }
 

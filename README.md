@@ -89,6 +89,8 @@ User
 | `POST` | `/api/transactions/withdraw`    | Withdraw money       |
 | `POST` | `/api/transactions/transfer`    | Transfer funds       |
 | `GET`  | `/api/transactions/{accountId}` | Transaction history  |
+| `GET`  | `/api/admin/accounts`           | Admin: list accounts |
+| `PATCH`| `/api/admin/accounts/{id}/status` | Admin: update account status |
 
 ---
 
@@ -127,6 +129,12 @@ The application runs on:
 
 ```text
 http://localhost:8080
+```
+
+Interactive API documentation is available at:
+
+```text
+http://localhost:8080/swagger-ui.html
 ```
 
 ---
