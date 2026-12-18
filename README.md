@@ -27,7 +27,6 @@
 * 📜 **Transaction History** & status tracking
 * ✅ Input validation & global exception handling
 * 🧪 Unit testing with **JUnit 5 & Mockito**
-* 📚 API documentation with **Swagger/OpenAPI**
 
 ---
 
