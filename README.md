@@ -13,7 +13,6 @@
 * **ORM:** Spring Data JPA, Hibernate
 * **Database:** MySQL
 * **Testing:** JUnit 5, Mockito
-* **API Documentation:** Swagger/OpenAPI
 * **Build Tool:** Maven
 * **Version Control:** Git, GitHub
 
